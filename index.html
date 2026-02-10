@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Domain Keyword Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      background: #f2f3ff;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: #101828;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f2f3ff;
+    }
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+    h1 {
+      font-size: 2.5rem;
+      margin: 0 0 8px;
+      font-weight: 700;
+    }
+    .intro {
+      margin: 0 0 24px;
+      color: #475569;
+    }
+    .panel {
+      background: #fff;
+      border-radius: 20px;
+      padding: 32px;
+      margin-bottom: 32px;
+      box-shadow: 0 25px 60px rgba(15, 23, 42, 0.12);
+    }
+    label {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+    .search-input {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: 500;
+      background: #f8fafc;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: #3f6fff;
+      box-shadow: 0 0 0 3px rgba(63, 111, 255, 0.16);
+      background: #fff;
+    }
+    .meta {
+      margin-top: 12px;
+      color: #64748b;
+    }
+    .dataset-note {
+      margin-top: 4px;
+      color: #dc2626;
+      font-weight: 500;
+    }
+    .results-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.15);
+      position: relative;
+      overflow: visible;
+    }
+    .results-card h2 {
+      margin: 0 0 12px;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .keyword-reference {
+      color: #475569;
+      font-weight: 500;
+      margin: 0 0 24px;
+    }
+    .table {
+      display: grid;
+      grid-template-columns: 1.5fr repeat(3, 1fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+    .table-row {
+      display: contents;
+    }
+    .table-cell {
+      background: #f8fafc;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      padding: 14px;
+      font-weight: 600;
+      text-align: center;
+      color: #0f172a;
+      min-height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .table-cell.keyword-cell {
+      background: #0f172a;
+      color: #fff;
+      justify-content: center;
+      font-size: 1rem;
+    }
+    .stat-button {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: none;
+      background: #eef2ff;
+      color: #0f172a;
+      font-size: 2rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .stat-button:hover {
+      background: #dbe4ff;
+      transform: translateY(-2px);
+    }
+    .stat-button:focus-visible {
+      outline: 3px solid rgba(59, 130, 246, 0.5);
+    }
+    .stat-details {
+      position: absolute;
+      top: calc(100% + 18px);
+      left: 16px;
+      right: 16px;
+      transform: none;
+      width: auto;
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      padding: 16px;
+      box-shadow: 0 18px 35px rgba(15, 23, 42, 0.2);
+      display: none;
+      z-index: 10;
+    }
+    .stat-details.visible {
+      display: block;
+    }
+    .stat-details ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+      color: #0b1221;
+      line-height: 1.4;
+    }
+    .stat-details li {
+      font-size: 0.95rem;
+      font-weight: 500;
+      background: transparent;
+      border: none;
+      padding: 0;
+      display: inline;
+      white-space: normal;
+    }
+    .stat-details li:not(:last-child)::after {
+      content: ', ';
+      padding-left: 0;
+    }
+    .stat-details li:last-child::after {
+      content: '';
+    }
+    .stat-details .empty {
+      font-style: italic;
+      color: #94a3b8;
+      padding: 0;
+      margin: 0;
+    }
+    .stat-container {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @media (max-width: 720px) {
+      .table {
+        grid-template-columns: 1fr;
+      }
+      .table-cell {
+        min-height: 80px;
+      }
+      .stat-details {
+        position: static;
+        transform: none;
+        margin-top: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Domain Keyword Analyzer</h1>
+    <p class="intro">Type a keyword to see matches that start with, end with, or contain it.</p>
+    <section class="panel" aria-label="Keyword search">
+      <label for="keyword-input">Keyword</label>
+      <input id="keyword-input" class="search-input" type="text" placeholder="e.g. meta, pay, green" autocomplete="off" />
+      <p class="meta">Matching is case-insensitive and powered by <strong>words_made_completed.csv</strong>.</p>
+      <p class="dataset-note">Dataset loaded from server.</p>
+    </section>
+
+    <section class="results-card" aria-live="polite">
+      <h2>Keyword Breakdown</h2>
+      <p class="keyword-reference">Keyword: <span id="selected-keyword">—</span></p>
+      <div class="table" role="table">
+        <div class="table-row" role="rowgroup">
+          <div class="table-cell keyword-cell" role="columnheader">Keyword</div>
+          <div class="table-cell" role="columnheader">Starts With</div>
+          <div class="table-cell" role="columnheader">Ends With</div>
+          <div class="table-cell" role="columnheader">Contains</div>
+        </div>
+        <div class="table-row" role="row">
+          <div class="table-cell keyword-cell" role="cell">
+            <span id="keyword-display">—</span>
+          </div>
+          <div class="table-cell" role="cell">
+            <div class="stat-container" data-stat="starts">
+              <button class="stat-button" aria-label="Starts With count">0</button>
+              <div class="stat-details" role="list"></div>
+            </div>
+          </div>
+          <div class="table-cell" role="cell">
+            <div class="stat-container" data-stat="ends">
+              <button class="stat-button" aria-label="Ends With count">0</button>
+              <div class="stat-details" role="list"></div>
+            </div>
+          </div>
+          <div class="table-cell" role="cell">
+            <div class="stat-container" data-stat="contains">
+              <button class="stat-button" aria-label="Contains count">0</button>
+              <div class="stat-details" role="list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="app.js" type="module"></script>
+</body>
+</html>
